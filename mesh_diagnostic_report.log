@@ -1,0 +1,118 @@
+============================================================
+ REPORTE DE DIAGNÓSTICO - mesh_node.py
+============================================================
+Fecha:        2026-12-03T23:39:47-05:00
+Sistema:      Linux 7.0.0-44-generic x86_64
+Python:       Python 3.13.9 (.venv/bin/python)
+Directorio:   /home/angelo/Desarrollo/distributed-systems
+
+=== 1. RESUMEN DE MÉTRICAS (Esperado: 1 aparición por mensaje en cada nodo) ===
+Métrica / Mensaje             | angelo   | diego    | jorge   
+-------------------------------+----------+----------+---------
+TEST_MSG_01 (desde angelo)     | 1        | 1        | 1       
+TEST_MSG_02 (desde diego)      | 1        | 1        | 1       
+TEST_MSG_03 (post-reconn)      | 1        | 1        | 1       
+Total líneas en log           | 17       | 18       | 23      
+
+Conexiones TCP ESTAB en Fase 1 (puertos 9001-9003): 6
+(Nota: en 3 nodos sin duplicados son 6 extremos ESTAB = 3 conexiones;
+       con conexiones duplicadas bidireccionales serán 12 extremos ESTAB)
+
+=== 2. ESTADO DE SOCKETS TCP (FASE 1) ===
+ESTAB      0      0                                   127.0.0.1:45626                            127.0.0.1:9003  users:(("python",pid=84763,fd=11))       
+ESTAB      0      0                                   127.0.0.1:45628                            127.0.0.1:9003  users:(("python",pid=84764,fd=11))       
+ESTAB      0      0                                   127.0.0.1:33990                            127.0.0.1:9002  users:(("python",pid=84763,fd=10))       
+ESTAB      0      0                                   127.0.0.1:9002                             127.0.0.1:33990 users:(("python",pid=84764,fd=12))       
+ESTAB      0      0                                   127.0.0.1:9003                             127.0.0.1:45628 users:(("python",pid=84765,fd=13))       
+ESTAB      0      0                                   127.0.0.1:9003                             127.0.0.1:45626 users:(("python",pid=84765,fd=12))       
+
+=== 3. CONFIGURACIONES JSON USADAS ===
+--- peers_angelo.json ---
+{
+  "diego": "127.0.0.1:9002",
+  "jorge": "127.0.0.1:9003"
+}
+
+--- peers_diego.json ---
+{
+  "angelo": "127.0.0.1:9001",
+  "jorge": "127.0.0.1:9003"
+}
+
+--- peers_jorge.json ---
+{
+  "angelo": "127.0.0.1:9001",
+  "diego": "127.0.0.1:9002"
+}
+
+=== 4. LOGS DE LAS TERMINALES ===
+------------------------------------------------------------
+ LOG: angelo (9001) (Total líneas: 17)
+------------------------------------------------------------
+[23:39:23.835] [*] Nodo 'angelo' escuchando en 0.0.0.0:9001
+[23:39:23.837] [*] Peers iniciales: {'diego': ('127.0.0.1', 9002), 'jorge': ('127.0.0.1', 9003)}
+[23:39:23.838] [*] Escribe un mensaje y Enter. '/quit' para salir.
+[23:39:23.839] 
+[23:39:23.840] [~] Conectando a diego(127.0.0.1:9002) ...
+[23:39:23.841] [~] Conectando a jorge(127.0.0.1:9003) ...
+[23:39:23.842] [+] Conectado a diego(127.0.0.1:9002)
+[23:39:23.843] [+] Conectado a jorge(127.0.0.1:9003)
+[23:39:23.844] *** diego se unió ***
+[23:39:29.742] angelo: TEST_MSG_01_DESDE_ANGELO
+[23:39:32.746] diego: TEST_MSG_02_DESDE_DIEGO
+[23:39:34.752] [-] Desconectado: jorge
+[23:39:34.755] *** jorge se desconectó ***
+[23:39:36.823] [+] Entrante conectado: jorge
+[23:39:36.824] *** jorge se unió ***
+[23:39:43.760] jorge: TEST_MSG_03_POST_RECONEXION
+[23:39:45.764] [*] Saliendo.
+
+------------------------------------------------------------
+ LOG: diego (9002) (Total líneas: 18)
+------------------------------------------------------------
+[23:39:23.835] [*] Nodo 'diego' escuchando en 0.0.0.0:9002
+[23:39:23.837] [*] Peers iniciales: {'angelo': ('127.0.0.1', 9001), 'jorge': ('127.0.0.1', 9003)}
+[23:39:23.838] [*] Escribe un mensaje y Enter. '/quit' para salir.
+[23:39:23.839] 
+[23:39:23.840] [~] Conectando a angelo(127.0.0.1:9001) ...
+[23:39:23.841] [~] Conectando a jorge(127.0.0.1:9003) ...
+[23:39:23.842] [+] Conectado a angelo(127.0.0.1:9001)
+[23:39:23.843] [+] Conectado a jorge(127.0.0.1:9003)
+[23:39:23.844] [+] Entrante conectado: angelo
+[23:39:23.845] *** angelo se unió ***
+[23:39:29.742] angelo: TEST_MSG_01_DESDE_ANGELO
+[23:39:32.746] diego: TEST_MSG_02_DESDE_DIEGO
+[23:39:34.752] [-] Desconectado: jorge
+[23:39:34.756] *** jorge se desconectó ***
+[23:39:36.823] [+] Entrante conectado: jorge
+[23:39:36.824] *** jorge se unió ***
+[23:39:43.760] jorge: TEST_MSG_03_POST_RECONEXION
+[23:39:45.764] [*] Saliendo.
+
+------------------------------------------------------------
+ LOG: jorge (9003) (Total líneas: 23)
+------------------------------------------------------------
+[23:39:23.835] [*] Nodo 'jorge' escuchando en 0.0.0.0:9003
+[23:39:23.837] [*] Peers iniciales: {'angelo': ('127.0.0.1', 9001), 'diego': ('127.0.0.1', 9002)}
+[23:39:23.838] [*] Escribe un mensaje y Enter. '/quit' para salir.
+[23:39:23.839] 
+[23:39:23.840] [~] Conectando a angelo(127.0.0.1:9001) ...
+[23:39:23.841] [~] Conectando a diego(127.0.0.1:9002) ...
+[23:39:23.842] [+] Conectado a angelo(127.0.0.1:9001)
+[23:39:23.843] [+] Conectado a diego(127.0.0.1:9002)
+[23:39:23.844] [+] Entrante conectado: angelo
+[23:39:23.845] [+] Entrante conectado: diego
+[23:39:23.846] *** angelo se unió ***
+[23:39:29.742] angelo: TEST_MSG_01_DESDE_ANGELO
+[23:39:32.746] diego: TEST_MSG_02_DESDE_DIEGO
+[23:39:36.822] [*] Nodo 'jorge' escuchando en 0.0.0.0:9003
+[23:39:36.824] [*] Peers iniciales: {'angelo': ('127.0.0.1', 9001), 'diego': ('127.0.0.1', 9002)}
+[23:39:36.825] [*] Escribe un mensaje y Enter. '/quit' para salir.
+[23:39:36.826] 
+[23:39:36.827] [~] Conectando a angelo(127.0.0.1:9001) ...
+[23:39:36.828] [~] Conectando a diego(127.0.0.1:9002) ...
+[23:39:36.829] [+] Conectado a angelo(127.0.0.1:9001)
+[23:39:36.830] [+] Conectado a diego(127.0.0.1:9002)
+[23:39:43.760] jorge: TEST_MSG_03_POST_RECONEXION
+[23:39:45.763] [*] Saliendo.
+

@@ -1,4 +1,4 @@
 {
-  "angelo": "bore.pub:7835",
-  "jorge":  "REEMPLAZAR_HOST:REEMPLAZAR_PUERTO"
+  "angelo": "127.0.0.1:9001",
+  "jorge": "127.0.0.1:9003"
 }

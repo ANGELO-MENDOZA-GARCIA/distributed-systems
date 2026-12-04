@@ -1,0 +1,18 @@
+[23:39:23.835] [*] Nodo 'diego' escuchando en 0.0.0.0:9002
+[23:39:23.837] [*] Peers iniciales: {'angelo': ('127.0.0.1', 9001), 'jorge': ('127.0.0.1', 9003)}
+[23:39:23.838] [*] Escribe un mensaje y Enter. '/quit' para salir.
+[23:39:23.839] 
+[23:39:23.840] [~] Conectando a angelo(127.0.0.1:9001) ...
+[23:39:23.841] [~] Conectando a jorge(127.0.0.1:9003) ...
+[23:39:23.842] [+] Conectado a angelo(127.0.0.1:9001)
+[23:39:23.843] [+] Conectado a jorge(127.0.0.1:9003)
+[23:39:23.844] [+] Entrante conectado: angelo
+[23:39:23.845] *** angelo se unió ***
+[23:39:29.742] angelo: TEST_MSG_01_DESDE_ANGELO
+[23:39:32.746] diego: TEST_MSG_02_DESDE_DIEGO
+[23:39:34.752] [-] Desconectado: jorge
+[23:39:34.756] *** jorge se desconectó ***
+[23:39:36.823] [+] Entrante conectado: jorge
+[23:39:36.824] *** jorge se unió ***
+[23:39:43.760] jorge: TEST_MSG_03_POST_RECONEXION
+[23:39:45.764] [*] Saliendo.

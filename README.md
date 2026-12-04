@@ -11,8 +11,8 @@ nodo, abre un túnel TCP público con **bore** y comparte su dirección
 source .venv/bin/activate
 ```
 
-El proyecto solo usa la librería estándar de Python. (Opcional: si usas el modo
-`--ngrok` en lugar de bore, instala `pip install pyngrok` y un token de ngrok.)
+El proyecto solo usa la librería estándar de Python. El túnel remoto usa
+**bore** (ver abajo); para uso **local** en una misma máquina no hace falta bore.
 
 ## 2. Instalar bore
 
@@ -64,6 +64,29 @@ propio (`bore server` en algún host), agrégalo:
 ```bash
     --bore-server mi.servidor.com:7835
 ```
+
+## 3.b Prueba local en 3 terminales (sin bore, sin internet)
+
+Los `peers_angelo.json`, `peers_diego.json` y `peers_jorge.json` incluidos ya
+apuntan a `127.0.0.1` con los puertos locales `9001/9002/9003`. En una misma
+máquina, abre 3 terminales y ejecuta (sin `--bore`):
+
+```bash
+# Terminal 1
+source .venv/bin/activate
+python mesh_node.py --name angelo --listen-port 9001 --peers-file peers_angelo.json
+
+# Terminal 2
+source .venv/bin/activate
+python mesh_node.py --name diego  --listen-port 9002 --peers-file peers_diego.json
+
+# Terminal 3
+source .venv/bin/activate
+python mesh_node.py --name jorge  --listen-port 9003 --peers-file peers_jorge.json
+```
+
+Espera ~10 s (recarga de peers) y escribe un mensaje + Enter en cualquiera de
+las 3 terminales; los otros dos lo reciben. `/quit` para salir.
 
 ## 4. Cómo saber tu URL pública para compartirla
 
