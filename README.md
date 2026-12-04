@@ -1,161 +1,126 @@
-# Guía de uso del equipo — mesh_node.py
+# Chat Mesh Distribuido (`mesh_node.py`)
 
-Nodo de chat mesh con reconexión automática. Cada integrante corre su propio
-nodo, abre un túnel TCP público con **bore** y comparte su dirección
-`host:puerto` con los demás, que la pegan en su archivo `peers_<nombre>.json`.
+Guía paso a paso para conectar el chat P2P entre las computadoras del equipo a través de internet usando túneles TCP gratuitos con **Pinggy** (puerto 443, sin instalaciones adicionales ni registro).
 
-## 1. Instalación del proyecto
+---
 
-```bash
-./setup_env.sh                 # crea .venv e instala dependencias
-source .venv/bin/activate
-```
+## Requisitos previos
 
-El proyecto solo usa la librería estándar de Python. El túnel remoto usa
-**bore** (ver abajo); para uso **local** en una misma máquina no hace falta bore.
+* **Python 3.8 o superior** (`python3` en Linux/macOS o `python` en Windows).
+* **Cliente SSH** (viene instalado por defecto en Linux, macOS y Windows 10/11).
+* **Git** para clonar el repositorio.
 
-## 2. Instalar bore
+---
 
-**bore** (<https://github.com/ekzhang/bore>) es un túnel TCP gratuito,
-sin cuenta ni tarjeta. El programa lo lanza por ti con `--bore`; lo único
-que necesitas es tener el binario `bore` en tu `PATH`.
+## Paso 1: Clonar el repositorio y preparar el entorno
 
-- **Cargo (Linux/macOS/Windows):**
-  ```bash
-  cargo install bore-cli
-  ```
-- **macOS (Homebrew):**
-  ```bash
-  brew install bore-cli
-  ```
-- **Binario precompilado:** descarga el archivo de tu plataforma desde
-  <https://github.com/ekzhang/bore/releases>, dale permisos y muévelo a un
-  directorio en tu `PATH`, por ejemplo:
-  ```bash
-  chmod +x bore
-  mkdir -p ~/.local/bin
-  mv bore ~/.local/bin/          # asegúrate de que ~/.local/bin esté en PATH
-  ```
-  En Windows, descarga `bore.exe` y agrégalo al `PATH`.
-- **Verificar instalación:**
-  ```bash
-  bore --version
-  ```
-  Si el nodo imprime `[!] 'bore' no está en PATH. Instálalo o añade ~/.local/bin.`,
-  bore no está instalado o no está en el `PATH`.
-
-## 3. Levantar tu nodo con bore
+Abre una terminal y ejecuta:
 
 ```bash
-# tu nombre (clave en los JSON de los demás)
-# puerto local; cada quien puede usar uno distinto
-# tu archivo de peers (peers_<nombre>.json)
-# abre el túnel TCP con bore
-python mesh_node.py \
-    --name angelo \
-    --listen-port 9000 \
-    --peers-file peers_angelo.json \
-    --bore
+git clone https://github.com/ANGELO-MENDOZA-GARCIA/distributed-systems.git
+cd distributed-systems
 ```
 
-El servidor público por defecto es `bore.pub`. Si tu equipo tiene un servidor
-propio (`bore server` en algún host), agrégalo:
+Crea un archivo `peers.json` vacío en la raíz del proyecto (se llenará más adelante sin necesidad de reiniciar el programa):
 
-```bash
-    --bore-server mi.servidor.com:7835
-```
-
-## 3.b Prueba local en 3 terminales (sin bore, sin internet)
-
-Los `peers_angelo.json`, `peers_diego.json` y `peers_jorge.json` incluidos ya
-apuntan a `127.0.0.1` con los puertos locales `9001/9002/9003`. En una misma
-máquina, abre 3 terminales y ejecuta (sin `--bore`):
-
-```bash
-# Terminal 1
-source .venv/bin/activate
-python mesh_node.py --name angelo --listen-port 9001 --peers-file peers_angelo.json
-
-# Terminal 2
-source .venv/bin/activate
-python mesh_node.py --name diego  --listen-port 9002 --peers-file peers_diego.json
-
-# Terminal 3
-source .venv/bin/activate
-python mesh_node.py --name jorge  --listen-port 9003 --peers-file peers_jorge.json
-```
-
-Espera ~10 s (recarga de peers) y escribe un mensaje + Enter en cualquiera de
-las 3 terminales; los otros dos lo reciben. `/quit` para salir.
-
-## 4. Cómo saber tu URL pública para compartirla
-
-Al iniciar con `--bore`, bore imprime una línea como:
-
-```
-Listening at bore.pub:XXXXX
-```
-
-y el nodo la reimprime en un formato listo para copiar:
-
-```
-[*] bore TCP: bore.pub:XXXXX
-[*] Comparte:  "angelo": "bore.pub:XXXXX"
-```
-
-**Tu URL para compartir es `bore.pub:XXXXX`** (o `host:puerto` de tu servidor
-bore propio): la parte `host:puerto` de la línea `Listening at`, **no** tu
-puerto local. Copia exactamente ese texto.
-
-Notas:
-
-- El puerto público **cambia cada vez que reinicias** el nodo/bore. Si reinicias,
-  vuelve a compartir tu nueva dirección; los demás la actualizan en su JSON
-  (sus nodos la recargan solos, ver abajo).
-- Si prefieres verlo por separado, puedes lanzar bore a mano en otra terminal:
+* **Linux / macOS:**
   ```bash
-  bore local 9000 --to bore.pub      # muestra "Listening at bore.pub:XXXXX"
+  echo '{}' > peers.json
   ```
-  y ejecutar `python mesh_node.py ... --peers-file ...` sin `--bore`, usando el
-  mismo puerto local. Entonces compartes la dirección que imprimió `bore`.
+* **Windows (PowerShell):**
+  ```powershell
+  '{}' | Out-File -Encoding utf8 peers.json
+  ```
 
-## 5. Pegar las URLs en tu peers_<nombre>.json
+---
 
-Cada integrante edita **su propio** `peers_<nombre>.json` (p. ej. Angelo edita
-`peers_angelo.json`). Formato:
+## Paso 2: Iniciar tu nodo local (Terminal 1)
 
+En esa misma terminal, arranca tu nodo reemplazando `<tu_nombre>` por tu nombre en minúsculas (por ejemplo: `angelo`, `diego` o `jorge`):
+
+* **Linux / macOS:**
+  ```bash
+  python3 mesh_node.py --name <tu_nombre> --listen-port 9000 --peers-file peers.json
+  ```
+* **Windows:**
+  ```powershell
+  python mesh_node.py --name <tu_nombre> --listen-port 9000 --peers-file peers.json
+  ```
+
+Deberías ver un mensaje indicando que tu nodo está escuchando:
+```text
+[*] Nodo '<tu_nombre>' escuchando en 0.0.0.0:9000
+[*] Peers iniciales: (ninguno)
+[*] Escribe un mensaje y Enter. '/quit' para salir.
+```
+
+> **Deja esta terminal abierta.** Aquí es donde escribirás y leerás los mensajes del chat.
+
+---
+
+## Paso 3: Abrir tu túnel público con Pinggy (Terminal 2)
+
+Abre una **segunda terminal** y ejecuta el siguiente comando para exponer tu puerto local `9000` a internet:
+
+```bash
+ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R0:127.0.0.1:9000 tcp@free.pinggy.io
+```
+
+* Si te pide una contraseña (`password:`), simplemente presiona **Enter** (déjala en blanco).
+* En unos segundos, Pinggy imprimirá una dirección pública similar a esta:
+  ```text
+  tcp://rnqxz-189-203-14-5.a.free.pinggy.online:37315
+  ```
+
+> **Deja esta terminal abierta** mientras dure la sesión de chat. Si la cierras, los demás perderán conexión contigo.
+
+---
+
+## Paso 4: Qué compartir con el equipo
+
+Copia la dirección que te dio Pinggy **quitando el prefijo `tcp://`** y envíala al grupo (WhatsApp, Discord, etc.) con el formato `"tu_nombre": "host:puerto"`.
+
+**Ejemplo de lo que debes mandar al grupo:**
+```json
+"angelo": "rnqxz-189-203-14-5.a.free.pinggy.online:37315"
+```
+
+---
+
+## Paso 5: Dónde pegar las direcciones de los demás
+
+Cuando tus compañeros compartan sus direcciones en el grupo, abre tu archivo **`peers.json`** (en la carpeta del proyecto) y pega las entradas de todos dentro de las llaves `{}`.
+
+**Ejemplo de cómo debe quedar `peers.json`:**
 ```json
 {
-  "diego": "bore.pub:12345",
-  "jorge": "bore.pub:23456"
+  "angelo": "rnqxz-189-203-14-5.a.free.pinggy.online:37315",
+  "diego": "mklpq-201-145-88-12.a.free.pinggy.online:41280",
+  "jorge": "xztuv-187-190-22-91.a.free.pinggy.online:50912"
 }
 ```
 
-Reglas:
+> **Notas importantes:**
+> * **No te preocupes si incluyes tu propia línea:** `mesh_node.py` ignora automáticamente tu propio nombre al leer el archivo.
+> * **Cuida las comas:** Todas las líneas llevan coma `,` al final **excepto la última**.
+> * **No reinicies el nodo:** Solo guarda el archivo `peers.json`. El programa revisa cambios cada **10 segundos** y se conectará automáticamente.
 
-- La **clave** es el `--name` con que corre el otro integrante (`diego`, `jorge`, ...).
-- El **valor** es la dirección `host:puerto` pública que esa persona compartió
-  (la línea `[*] Comparte: ...` de su nodo). Reemplaza `REEMPLAZAR_HOST` y
-  `REEMPLAZAR_PUERTO`.
-- **No incluyas tu propia entrada**; solo los peers a los que quieres conectarte.
-- El archivo se **relee cada 10 segundos**: no necesitas reiniciar tu nodo
-  cuando un compañero te pasa o actualiza su dirección; edítalo y espera ~10 s.
-- Si no incluyes a alguien, simplemente no se conecta a ti/él; se puede agregar
-  después sin reiniciar.
+---
 
-### Flujo típico del equipo
+## Paso 6: Chatear y salir
 
-1. Cada quien ejecuta su nodo con `--bore` y su `--name` y `--peers-file`.
-2. Cada quien copia su línea `[*] Comparte: "nombre": "host:puerto"`.
-3. Se intercambian esas direcciones (chat, pizarra, etc.).
-4. Cada quien pega en su `peers_<nombre>.json` las direcciones de los **otros**
-   integrantes con la clave igual a su `--name`.
-5. Esperan ~10 s (o reinician) y la malla se conecta; si un nodo se cae, la
-   reconexión es automática cuando vuelve con una dirección nueva actualizada
-   en los JSON.
+1. Vuelve a la **Terminal 1**. En máximo 10 segundos verás mensajes como:
+   ```text
+   [~] Nuevo peer en config: diego = ...
+   [+] Conectado a diego(...)
+   ```
+2. Escribe cualquier mensaje y presiona **Enter**; aparecerá en las terminales de todo el equipo.
+3. Para salir de forma limpia, escribe `/quit` y presiona **Enter** en la Terminal 1, y luego presiona `Ctrl + C` en la Terminal 2 (Pinggy).
 
-### Archivos de ejemplo incluidos
+---
 
-`peers_angelo.json`, `peers_diego.json`, `peers_jorge.json` ya tienen la
-estructura correcta; solo hay que reemplazar `REEMPLAZAR_HOST:REEMPLAZAR_PUERTO`
-con las direcciones reales de los demás.
+## Notas y solución de problemas rápidos
+
+* **Límite de 60 minutos de Pinggy:** El plan gratuito de Pinggy cierra el túnel automáticamente después de 1 hora. Si se desconecta, vuelve a ejecutar el comando del **Paso 3**, comparte tu nueva dirección y actualicen `peers.json` (no hace falta reiniciar `mesh_node.py`).
+* **Error `JSON inválido en peers.json`:** Revisa que no haya una coma sobrante en la última línea y que todas las claves y valores tengan comillas dobles `"`.
+* **El nodo no se conecta (`Reintento 5s`):** Verifica que quitaste `tcp://` de la dirección en `peers.json` y que la otra persona tiene abiertas tanto la Terminal 1 como la Terminal 2.
